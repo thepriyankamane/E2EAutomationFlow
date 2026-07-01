@@ -1,0 +1,99 @@
+TC ID,Module,Test Case Title,Priority,Preconditions,Test Steps,Test Data,Base URL,Method,Endpoint,Request Headers,Request Body,Expected Result,Actual Result,Status
+TC-FE-01,Login,Verify login with valid credentials,High,User is on saucedemo.com login page,"1. Enter username
+2. Enter password
+3. Click Login button","Username: standard_user
+Password: secret_sauce",N/A,N/A,N/A,N/A,N/A,User is redirected to Products page; product list is displayed; no error shown,,
+TC-FE-02,Login,Verify login fails with invalid credentials,High,User is on login page,"1. Enter an incorrect username/password
+2. Click Login button","Username: standard_user
+Password: wrong_password",N/A,N/A,N/A,N/A,N/A,Error message displayed: 'Username and password do not match any user in this service'; user stays on login page,,
+TC-FE-03,Login,Verify login is blocked for a locked-out user,High,User is on login page,"1. Enter locked-out user credentials
+2. Click Login button","Username: locked_out_user
+Password: secret_sauce",N/A,N/A,N/A,N/A,N/A,"Error message displayed: 'Sorry, this user has been locked out'; login is denied",,
+TC-FE-04,Logout,Verify logout terminates the session,High,User is logged in,"1. Click hamburger menu
+2. Click Logout
+3. Click browser Back button",N/A,N/A,N/A,N/A,N/A,N/A,User is redirected to login page; pressing Back does not show the Products page again,,
+TC-FE-05,Session,Verify session remains active after page refresh,High,User is logged in and on Products page,1. Refresh the page,N/A,N/A,N/A,N/A,N/A,N/A,User remains logged in; Products page reloads correctly without redirecting to login,,
+TC-FE-06,Session,Verify protected page cannot be opened directly without login,High,User is not logged in,1. Enter the Products page URL directly in the browser,URL: saucedemo.com/inventory.html,N/A,N/A,N/A,N/A,N/A,User is not shown the Products page; redirected to login or shown an access-denied message,,
+TC-FE-07,Cart,Verify product can be added to cart,Medium,"User is logged in, on Products page, cart is empty","1. Select a product
+2. Click 'Add to cart' button",Product: Sauce Labs Backpack,N/A,N/A,N/A,N/A,N/A,Cart icon shows count as 1; button label changes to 'Remove',,
+TC-FE-08,Checkout,Verify complete checkout flow,Medium,User is logged in with 1 item in cart,"1. Open cart
+2. Click Checkout
+3. Enter shipping details
+4. Click Continue
+5. Click Finish","First Name: John
+Last Name: Doe
+Zip Code: 12345",N/A,N/A,N/A,N/A,N/A,Order confirmation message is displayed; cart is emptied after order completion,,
+TC-FE-09,Catalog,Verify products can be sorted by price,Low,"User is logged in, on Products page","1. Open sort dropdown
+2. Select 'Price low to high'
+3. Select 'Price high to low'",N/A,N/A,N/A,N/A,N/A,N/A,Products are correctly re-ordered in ascending and then descending order of price,,
+TC-FE-10,Checkout,Verify checkout fails when required fields are empty,Medium,"User is logged in with 1 item in cart, on checkout details page","1. Leave First Name, Last Name and Zip Code blank
+2. Click Continue",N/A,N/A,N/A,N/A,N/A,N/A,Validation error message is displayed; user is not allowed to proceed to next step,,
+TC-BE-01,Auth API,Verify login API returns token for valid credentials,High,None,"1. Open Postman or any API client
+2. Create a new POST request
+3. Set URL and headers
+4. Add request body
+5. Click Send","Email: eve.holt@reqres.in
+Password: cityslicka",https://reqres.in,POST,/api/login,Content-Type: application/json,"{
+  ""email"": ""eve.holt@reqres.in"",
+  ""password"": ""cityslicka""
+}","Status 200; response body contains a non-empty 'token' field
+Example: {""token"": ""QpwL5tpe83ilfN2""}",,
+TC-BE-02,Auth API,Verify login API fails when password is missing,High,None,"1. Open API client
+2. Create POST request
+3. Set URL and headers
+4. Add body with email only (no password field)
+5. Click Send",Email: eve.holt@reqres.in,https://reqres.in,POST,/api/login,Content-Type: application/json,"{
+  ""email"": ""eve.holt@reqres.in""
+}","Status 400; body: {""error"": ""Missing password""}; no token in response",,
+TC-BE-03,Auth API,Verify login API fails for unregistered email,High,None,"1. Open API client
+2. Create POST request
+3. Set URL and headers
+4. Add body with unregistered email
+5. Click Send","Email: nonexistent@example.com
+Password: anything123",https://reqres.in,POST,/api/login,Content-Type: application/json,"{
+  ""email"": ""nonexistent@example.com"",
+  ""password"": ""anything123""
+}",Status 400; error message returned; no token issued,,
+TC-BE-04,Auth API,Verify protected endpoint cannot be accessed without a token,High,Token is NOT set in the request,"1. Open API client
+2. Create GET request
+3. Set URL — do NOT add Authorization header
+4. Click Send",N/A,https://reqres.in,GET,/api/users/2,No Authorization header,N/A,Status 401; no user data returned in response body,,
+TC-BE-05,Auth API,Verify protected endpoint rejects an invalid token,High,None,"1. Open API client
+2. Create GET request
+3. Set URL
+4. Add Authorization header with a garbage token
+5. Click Send",Token: invalid_garbage_token_xyz123,https://reqres.in,GET,/api/users/2,"Content-Type: application/json
+Authorization: Bearer invalid_garbage_token_xyz123",N/A,Status 401 or 403; no sensitive data returned; no internal error/stack trace leaked,,
+TC-BE-06,Auth API,Verify registration API returns id and token for valid input,High,None,"1. Open API client
+2. Create POST request
+3. Set URL and headers
+4. Add request body
+5. Click Send","Email: eve.holt@reqres.in
+Password: pistol",https://reqres.in,POST,/api/register,Content-Type: application/json,"{
+  ""email"": ""eve.holt@reqres.in"",
+  ""password"": ""pistol""
+}","Status 200; response contains both 'id' (number) and 'token' (string)
+Example: {""id"": 4, ""token"": ""QpwL5tpe83ilfN2""}",,
+TC-BE-07,Auth API,Verify registration API fails when password is missing,High,None,"1. Open API client
+2. Create POST request
+3. Set URL and headers
+4. Add body with email only
+5. Click Send",Email: sydney@fife,https://reqres.in,POST,/api/register,Content-Type: application/json,"{
+  ""email"": ""sydney@fife""
+}","Status 400; body: {""error"": ""Missing password""}",,
+TC-BE-08,Users API,Verify single user details are returned correctly,Medium,None,"1. Open API client
+2. Create GET request
+3. Set URL
+4. Click Send",User ID: 2,https://reqres.in,GET,/api/users/2,Content-Type: application/json,N/A,"Status 200; response body contains data object with fields: id, email, first_name, last_name, avatar",,
+TC-BE-09,Users API,Verify request for non-existent user returns not found,Medium,None,"1. Open API client
+2. Create GET request
+3. Set URL with non-existent user ID
+4. Click Send",User ID: 9999,https://reqres.in,GET,/api/users/9999,Content-Type: application/json,N/A,Status 404; response body is empty {},,
+TC-BE-10,Users API,"Verify create, update and delete user lifecycle",Medium,None,"1. POST /api/users — create user, note returned id
+2. PUT /api/users/{id} — update job using the id from step 1
+3. DELETE /api/users/{id} — delete using same id","Create — Name: morpheus, Job: leader
+Update — Job: zion resident",https://reqres.in,POST → PUT → DELETE,/api/users  →  /api/users/{id}  →  /api/users/{id},Content-Type: application/json,"Step1: {""name"":""morpheus"",""job"":""leader""}
+Step2: {""name"":""morpheus"",""job"":""zion resident""}
+Step3: no body","Step1: Status 201; response has id and createdAt
+Step2: Status 200; response shows updated job and updatedAt
+Step3: Status 204; empty body",,
